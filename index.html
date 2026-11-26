@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>КАТИС · инструменты</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="КАТИС">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#245c59">
+<meta name="color-scheme" content="light only">
+<style>
+  :root{ --ink:#1b2330; --muted:#4b5563; --line:#cfd5dd; --chrome:#f3f5f8; --accent:#245c59; --focus:#1d4ed8; }
+  *{box-sizing:border-box;}
+  html,body{margin:0; min-height:100%;}
+  body{
+    font-family:-apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--chrome);
+    -webkit-text-size-adjust:100%;
+    padding:calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 20px)
+            calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 20px);
+  }
+  main{max-width:34rem; margin:0 auto;}
+  h1{font-size:1.9rem; margin:0 0 .25rem;}
+  .sub{color:var(--muted); font-size:1.05rem; margin:0 0 1.5rem;}
+  ul{list-style:none; margin:0; padding:0; display:grid; gap:1rem;}
+  a.tool{
+    display:block; text-decoration:none; background:var(--accent); color:#fff;
+    border-radius:16px; padding:1.25rem 1.25rem; min-height:5.5rem;
+  }
+  a.tool:focus-visible{outline:4px solid var(--focus); outline-offset:3px;}
+  a.tool:active{filter:brightness(.92);}
+  .name{display:block; font-size:1.6rem; font-weight:700; line-height:1.2;}
+  .what{display:block; font-size:1.05rem; line-height:1.35; margin-top:.35rem;}
+  footer{color:var(--muted); font-size:.95rem; margin-top:1.75rem; line-height:1.45;}
+</style>
+</head>
+<body>
+<main>
+  <h1>КАТИС</h1>
+  <p class="sub">Инструменты приёма. Работают без интернета.</p>
+  <nav aria-label="Инструменты">
+    <ul>
+      <li><a class="tool" href="catis_reading_iphone_8.html">
+        <span class="name">Тест чтения</span>
+        <span class="what">Размер шрифта в миллиметрах, пробы условий, контраст</span>
+      </a></li>
+      <li><a class="tool" href="catis_smart_test.html">
+        <span class="name">Смарт-тест</span>
+        <span class="what">Калибровка экрана смартфона по линейке для измерения скриншотов</span>
+      </a></li>
+      <li><a class="tool" href="catis_trainer.html">
+        <span class="name">Тренажёр</span>
+        <span class="what">Задания с набором настроек: измерительный и тренировочный режим</span>
+      </a></li>
+    </ul>
+  </nav>
+  <footer>
+    <p>Вернуться сюда из инструмента: провести от левого края экрана вправо.</p>
+    <p id="state">Оболочка: catis-v1</p>
+  </footer>
+</main>
+<script>
+  // Офлайн-режим: служебный скрипт sw.js хранит копию всех страниц на устройстве.
+  // Логику инструментов не трогает.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
