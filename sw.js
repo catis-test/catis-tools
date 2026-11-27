@@ -1,7 +1,7 @@
 // Служебный скрипт офлайн-режима сайта catis-tools.
 // ВАЖНО: при любом изменении файлов сайта поднимать версию в CACHE
 // (catis-v1 → catis-v2 …) — иначе на устройствах останется старая копия списка.
-const CACHE = 'catis-v2';
+const CACHE = 'catis-v3';
 
 // Все файлы сайта. Новая страница или картинка — дописать сюда.
 const ASSETS = [
@@ -12,9 +12,7 @@ const ASSETS = [
   'icon-192.png',
   'icon-512.png',
   'catis_reading_iphone_8.html',
-  'catis_app_inventory.html',
-  'catis_smart_test.html',
-  'catis_trainer.html'
+  'catis_app_inventory.html'
 ];
 
 // Установка: скачать всё в кэш, минуя кэш браузера.
