@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КАТИС — инвентарь приложений</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#111418; --muted:#4a5560; --line:#c3ccd4;
+    --accent:#0b5fa5; --accent-fg:#ffffff; --soft:#eef3f7; --warn:#8a3b00;
+    --input-bg:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{font-size:112.5%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:60rem; margin:0 auto; padding:1.5rem 1.25rem 6rem}
+  h1{font-size:1.6rem; margin:0 0 .25rem}
+  .sub{color:var(--muted); margin:0 0 1.5rem}
+  a{color:var(--accent)}
+
+  /* Шапка: код пациента и дата */
+  .head{
+    display:flex; flex-wrap:wrap; gap:1rem 2rem; align-items:flex-end;
+    padding:1rem; border:2px solid var(--line); border-radius:.5rem; background:var(--soft);
+    margin-bottom:1.5rem;
+  }
+  .field{display:flex; flex-direction:column; gap:.25rem}
+  .field label{font-weight:600}
+  input[type="text"],input[type="date"]{
+    font:inherit; padding:.4rem .5rem; border:2px solid var(--line);
+    border-radius:.3rem; background:var(--input-bg); color:var(--fg); min-width:11rem;
+  }
+  .counter{margin-left:auto; color:var(--muted)}
+
+  /* Блок «О пациенте» */
+  .about{
+    border:2px solid var(--line); border-radius:.5rem; padding:.75rem 1rem 1rem;
+    margin-bottom:1.5rem;
+  }
+  .about h2{margin:0 0 .6rem; font-size:1.15rem}
+  .about-row{padding:.3rem 0; border-top:1px solid var(--line)}
+  .about-row:first-child{border-top:none}
+  .about-row fieldset.scale{margin:0; gap:.3rem .5rem}
+  .about-row fieldset.scale label{font-size:.95rem; padding:.15rem .45rem}
+  .about-row .issue-other{min-width:9rem; font-size:.95rem; padding:.2rem .4rem}
+
+  /* Домены */
+  .domain{border:2px solid var(--line); border-radius:.5rem; margin-bottom:.75rem; overflow:hidden}
+  .domain-head{
+    background:var(--soft); padding:.6rem 1rem .7rem;
+    display:flex; flex-wrap:wrap; gap:.35rem 1rem; align-items:center;
+  }
+  .domain-title{margin:0; font-size:1.15rem; flex:0 0 auto}
+  .domain-title .toggle{
+    border:none; background:none; color:var(--fg); font:inherit; font-weight:600;
+    padding:.15rem .2rem; display:inline-flex; gap:.5rem; align-items:baseline; cursor:pointer;
+  }
+  .domain-title .toggle:hover{color:var(--accent); background:none}
+  .domain-title .caret{color:var(--accent); font-size:.9rem}
+  fieldset.scale.domain-scale{margin:0 0 0 auto; gap:.3rem}
+  fieldset.scale.domain-scale label{font-size:.95rem; padding:.15rem .45rem}
+  .domain.off .domain-head{opacity:.7}
+  .domain-body{padding:.5rem 1rem 1rem}
+  .ask{color:var(--muted); margin:.5rem 0 1rem; font-style:italic}
+
+  /* Приложение */
+  .app{border-top:2px solid var(--line); padding:.85rem 0}
+  .app:first-of-type{border-top:none}
+  .app-name{font-weight:600; font-size:1.05rem; margin:0 0 .4rem}
+  .app-name input[type="text"]{min-width:16rem}
+
+  fieldset.scale{border:none; margin:0 0 .35rem; padding:0; display:flex; flex-wrap:wrap; gap:.35rem .5rem; align-items:center}
+  fieldset.scale legend{float:left; padding:0; margin-right:.5rem; font-weight:600; color:var(--muted)}
+  fieldset.scale>legend+*{clear:none}
+  .scale label{
+    display:inline-flex; align-items:center; gap:.3rem;
+    border:2px solid var(--line); border-radius:.3rem; padding:.2rem .5rem; cursor:pointer;
+  }
+  .scale label:hover{border-color:var(--accent)}
+  .scale input{margin:0; width:1.1rem; height:1.1rem; accent-color:var(--accent)}
+  .scale input:focus-visible+span{outline:3px solid var(--accent); outline-offset:2px}
+  .scale label:has(input:checked){background:var(--accent); color:var(--accent-fg); border-color:var(--accent)}
+
+  .subs{margin:.5rem 0 0 1.25rem; padding:.5rem 0 0 .75rem; border-left:4px solid var(--accent)}
+  .subs h4{margin:0 0 .4rem; font-size:1rem; color:var(--warn)}
+  .sub-row{margin-bottom:.4rem}
+  .sub-row .sub-name{display:block; margin-bottom:.15rem}
+  .hidden{display:none}
+  .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  button{
+    font:inherit; padding:.45rem .8rem; border:2px solid var(--accent); border-radius:.3rem;
+    background:var(--input-bg); color:var(--accent); cursor:pointer;
+  }
+  button:hover{background:var(--soft)}
+  button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  button.primary{background:var(--accent); color:var(--accent-fg)}
+  button.plain{border-color:var(--line); color:var(--muted)}
+  .add{margin-top:.6rem}
+
+  .actions{
+    position:sticky; bottom:0; background:var(--bg); border-top:2px solid var(--line);
+    padding:.9rem 0; display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; margin-top:1.5rem;
+  }
+  .status{color:var(--warn); font-weight:600}
+  .out{width:100%; min-height:12rem; font:inherit; font-family:ui-monospace,Menlo,monospace;
+       font-size:.85rem; padding:.5rem; border:2px solid var(--line); border-radius:.3rem;
+       background:var(--input-bg); color:var(--fg)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12161a; --fg:#f2f5f7; --muted:#aab6c0; --line:#46525c;
+      --accent:#7cc0ff; --accent-fg:#0b1015; --soft:#1c232a; --warn:#ffb37a;
+      --input-bg:#0d1115;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12161a; --fg:#f2f5f7; --muted:#aab6c0; --line:#46525c;
+    --accent:#7cc0ff; --accent-fg:#0b1015; --soft:#1c232a; --warn:#ffb37a;
+    --input-bg:#0d1115;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>КАТИС — инвентарь приложений</h1>
+  <p class="sub">Структурированное интервью: что важно и где трудно. Вопросы задаёт специалист, отвечает пациент, кнопки нажимает специалист.</p>
+
+  <div class="head">
+    <div class="field">
+      <label for="code">Код пациента</label>
+      <input type="text" id="code" placeholder="P-05" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="date">Дата приёма</label>
+      <input type="date" id="date">
+    </div>
+    <p class="counter" id="counter" role="status">Отвечено приложений: 0</p>
+  </div>
+
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">О пациенте</h2>
+    <div id="about-list"></div>
+  </section>
+
+  <main id="domains"></main>
+
+  <p class="add"><button type="button" id="add-domain">+ другая область жизни</button></p>
+
+  <div class="actions">
+    <button type="button" class="primary" id="btn-text">Текст для заключения — в буфер</button>
+    <button type="button" class="primary" id="btn-json">Сохранить JSON файлом</button>
+    <button type="button" class="plain" id="btn-clear">Очистить всё</button>
+    <span class="status" id="status" role="status"></span>
+  </div>
+
+  <label for="out" style="font-weight:600">Текст заключения (можно скопировать вручную)</label>
+  <textarea class="out" id="out" readonly aria-live="off"></textarea>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Данные интервью: домены → приложения, подзадачи общие для домена ---------- */
+const VERSION = "0.2";  /* 0.2 — пилот 12.09.2026: блок about, домен «Школа», ранги */
+/* Подзадачи подобраны по принципу: каждая требует СВОЕЙ настройки.
+   Если две задачи решаются одной настройкой — это одна задача, дробить незачем.
+   Разные типы: длинный текст (кегль, интервалы) · поиск среди многого (крупные
+   значки, контраст) · короткое критичное — номер, цифра (зум, лупа) · графика
+   и карта (масштаб, цветовые фильтры) · попадание в мелкую кнопку · ввод текста
+   (диктовка) · замечать состояние и уведомления · слуховая замена зрению
+   (озвучивание) · объект в реальном мире, а не на экране. */
+const DOMAINS = [
+  {
+    id: "voice", title: "Голосовое общение",
+    ask: "Чем вы разговариваете голосом?",
+    apps: ["Телефон (обычный звонок)", "WhatsApp", "Telegram", "MAX", "VK Мессенджер", "Видеозвонки (Zoom, FaceTime)"],
+    subs: ["Найти нужного человека в длинном списке контактов",
+           "Разобрать на экране, кто звонит",
+           "Попасть в кнопку ответа или сброса",
+           "Набрать номер по цифрам",
+           "Записать нового человека в контакты",
+           "Понять по значкам, идёт ли вызов и есть ли связь"]
+  },
+  {
+    id: "text", title: "Текстовое общение",
+    ask: "Чем вы переписываетесь?",
+    apps: ["WhatsApp", "Telegram", "MAX", "SMS", "VK", "Одноклассники", "Почта (Mail, Gmail, Яндекс)"],
+    subs: ["Прочитать длинное сообщение целиком",
+           "Найти нужную переписку в списке чатов",
+           "Написать текст: клавиатура или диктовка",
+           "Разобрать мелкое: кто прислал, когда, прочитано ли",
+           "Разглядеть присланную фотографию или картинку",
+           "Заметить, что пришло новое сообщение"]
+  },
+  {
+    id: "transport", title: "Транспорт",
+    ask: "Чем вы вызываете машину и следите за транспортом?",
+    apps: ["Яндекс Go / такси", "Максим или другой местный сервис", "Яндекс Карты (табло транспорта)", "Приложение метро или города"],
+    subs: ["Ввести адрес и выбрать нужный из подсказок",
+           "Разглядеть на карте, где машина и когда подъедет",
+           "Прочитать номер, марку и цвет машины",
+           "Найти подъехавшую машину на улице, сверить номер",
+           "Понять цену и нажать кнопку заказа",
+           "Заметить, что машина приехала"]
+  },
+  {
+    id: "maps", title: "Ориентирование на местности",
+    ask: "Чем вы находите дорогу?",
+    apps: ["Яндекс Карты", "2ГИС", "Google Карты", "Яндекс Навигатор"],
+    subs: ["Ввести адрес или название и выбрать из подсказок",
+           "Разглядеть карту: улицы, повороты, где я сейчас",
+           "Прочитать мелкие подписи на карте",
+           "Идти по голосовым подсказкам, не глядя на экран",
+           "Прочитать карточку места: часы работы, телефон",
+           "Попасть в мелкие кнопки карты: масштаб, «я здесь»"]
+  },
+  {
+    id: "read", title: "Чтение и поиск информации",
+    ask: "Чем вы читаете и ищете?",
+    apps: ["Браузер (Safari, Chrome, Яндекс)", "Поиск (Яндекс, Google)", "Новости", "Книги и аудиокниги", "Ленты, Дзен"],
+    subs: ["Прочитать длинный текст целиком",
+           "Просмотреть выдачу и выбрать нужную ссылку",
+           "Ввести запрос: клавиатура или диктовка",
+           "Разглядеть картинки, схемы, таблицы",
+           "Слушать текст голосом вместо чтения",
+           "Не потеряться при переходах: назад, вкладки"]
+  },
+  {
+    /* В «Школе» второй уровень — задачи, а не устройства (решение Кирилла
+       11.09.2026): видеоувеличитель, лупа и телефон решают одни и те же
+       задачи, и оценивать надо задачу, а средство подбирается потом. */
+    id: "school", title: "Школа", kind: "task",
+    ask: "Что приходится делать на уроке и за уроками?",
+    addLabel: "+ другая задача",
+    apps: ["Видеть доску со своего места",
+           "Читать учебник, распечатку, тетрадь",
+           "Писать в тетради, бланке, черновике",
+           "Переписывать из учебника или черновика в тетрадь",
+           "Переписывать с доски в тетрадь"],
+    subs: []
+  },
+  {
+    id: "life", title: "Быт",
+    ask: "Что помогает вам в повседневных делах?",
+    apps: ["Заметки и списки", "Будильник, напоминания, календарь", "Погода",
+           "Доставка еды и продуктов", "Аптека, запись на приём", "Маркетплейс (только смотреть)"],
+    subs: ["Прочитать мелкое: состав, срок годности, дозировка",
+           "Найти нужное среди множества карточек товара",
+           "Записать заметку или список",
+           "Выставить время: будильник, напоминание, запись",
+           "Разглядеть фотографию товара, понять, тот ли это",
+           "Проверить одним взглядом: время, дату, погоду"]
+  },
+  {
+    id: "leisure", title: "Досуг",
+    ask: "Что вы смотрите, слушаете, во что играете на телефоне?",
+    apps: ["YouTube, Rutube", "Телевидение и кино онлайн", "Музыка и подкасты", "Игры, кроссворды, пасьянсы", "Фотографии"],
+    subs: ["Найти нужное видео или передачу в списке",
+           "Прочитать название, описание, субтитры",
+           "Управлять показом: пауза, перемотка, громкость",
+           "Разглядеть само изображение: лица, детали",
+           "Увеличить нужный кусок своей фотографии",
+           "Слушать вместо смотреть: аудиоописание, подкаст"]
+  },
+  {
+    id: "camera", title: "Рассмотреть то, что плохо видно",
+    ask: "Чем вы рассматриваете то, что плохо видно — мелкое, далёкое, непонятное?",
+    apps: ["Камера с зумом", "Лупа (стандартное приложение)", "Seeing AI, Envision и подобные", "Переводчик с камерой", "Фонарик"],
+    subs: ["Прочитать мелкий текст вблизи: этикетка, упаковка, рецепт",
+           "Прочитать далёкое: табло, вывеска, номер дома, остановка",
+           "Разобрать цифры на приборе: счётчик, термометр, весы",
+           "Понять, что это за предмет: цвет, форма, целиком",
+           "Услышать текст вслух вместо чтения",
+           "Сфотографировать, чтобы рассмотреть потом на экране"]
+  },
+  {
+    id: "device", title: "Сам телефон",
+    ask: "Что мешает в самом устройстве? (спрашиваем последним — объясняет трудности во всех остальных)",
+    apps: ["Экран блокировки", "Экран «Домой» и папки с иконками", "Настройки", "Клавиатура и диктовка", "Siri или голосовой помощник"],
+    subs: ["Разблокировать телефон: код или лицо",
+           "Найти нужный значок среди других",
+           "Попасть пальцем в мелкую кнопку",
+           "Набрать текст на клавиатуре",
+           "Понять значки состояния: заряд, сеть, беззвучный",
+           "Вернуться назад и не потеряться между экранами"]
+  }
+];
+
+/* Короткий блок перед доменами: кто отвечает и отметки особенностей.
+   Галочки, а не шкалы: «попадает ли пальцем» смешивало зрение с тремором,
+   поэтому отмечается сама причина. Идёт и в текст заключения, и в JSON. */
+const WHO = ["ребёнок", "взрослый", "вместе"];
+const ISSUES = [
+  { id:"hearing", label:"плохо слышит речь телефона" },
+  { id:"tremor",  label:"тремор, трудно точно попасть" },
+  { id:"mental",  label:"память, внимание, понимание" }
+];
+/* Обстоятельства, а не проблемы: кому адресовать инструкцию (помощник)
+   и где проверять свет и тёмный режим (место). Основание — Уиттекер,
+   гл. 8, 12 и 15. Вопрос о готовности учиться убран 11.09.2026:
+   разница вариантов на приёме неочевидна. */
+const CIRC = [
+  { id:"helper", q:"Кто помогает с телефоном сейчас",            opts:["никто", "родитель", "другой человек"] },
+  { id:"place",  q:"Где обычно пользуется телефоном",             opts:["дома у окна", "в кровати", "на улице", "в школе"] }
+];
+
+const IMP = ["не пользуюсь / не важно", "немного важно", "важно", "очень важно"];
+const IMP_SHORT = ["не важно", "немного", "важно", "очень важно"];  /* шкала области — в строку с названием */
+const DIF = ["не трудно", "немного трудно", "умеренно трудно", "очень трудно", "не могу совсем"];
+
+/* Пороги раскрытия */
+const IMP_ASK_DIFFICULTY = 1;  // трудность спрашиваем, если важность 1 и выше
+const IMP_OPEN_SUBS = 1;       // подзадачи раскрываем при любой важности, кроме 0:
+const DIF_OPEN_SUBS = 2;       // «немного важно» тоже разбираем, просто балл ниже
+
+/* ---------- Состояние ---------- */
+let state = loadState();
+
+function blankState(){
+  return { code:"", date:todayISO(), about:{ issues:{} }, extraDomains:[], domains:{}, apps:{}, subs:{}, customApps:{}, customSubs:{} };
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem("catis_inventory_draft");
+    if(raw){
+      const s = JSON.parse(raw);
+      const st = Object.assign(blankState(), s);
+      if(!st.about || typeof st.about !== "object") st.about = { issues:{} };
+      if(!st.about.issues) st.about.issues = {};
+      return st;
+    }
+  }catch(e){}
+  return blankState();
+}
+function saveState(){
+  try{ localStorage.setItem("catis_inventory_draft", JSON.stringify(state)); }catch(e){}
+  updateCounter();
+}
+
+/* ---------- Построение экрана ---------- */
+const root = document.getElementById("domains");
+
+function scaleField(legendText, name, options, value, onChange, hideLegend, noNumbers){
+  const fs = document.createElement("fieldset");
+  fs.className = "scale";
+  const lg = document.createElement("legend");
+  lg.textContent = legendText;
+  if(hideLegend){ lg.className = "vh"; }   /* подпись остаётся для экранного диктора */
+  fs.appendChild(lg);
+  options.forEach((text, i) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio"; input.name = name; input.value = String(i);
+    if(value === i) input.checked = true;
+    input.addEventListener("change", () => onChange(i));
+    const span = document.createElement("span");
+    span.textContent = noNumbers ? text : (i + " — " + text);
+    label.appendChild(input); label.appendChild(span);
+    fs.appendChild(label);
+  });
+  return fs;
+}
+
+function appBlock(dom, appKey, appTitle, custom){
+  const box = document.createElement("div");
+  box.className = "app";
+
+  const name = document.createElement("p");
+  name.className = "app-name";
+  if(custom){
+    const inp = document.createElement("input");
+    const isTask = dom.kind === "task";
+    inp.type = "text"; inp.placeholder = isTask ? "своя задача" : "название приложения";
+    inp.setAttribute("aria-label", isTask ? "Другая задача" : "Название другого приложения");
+    inp.value = state.customApps[appKey] || "";
+    inp.addEventListener("input", () => { state.customApps[appKey] = inp.value; saveState(); });
+    name.appendChild(inp);
+  } else {
+    name.textContent = appTitle;
+  }
+  box.appendChild(name);
+
+  const rec = state.apps[appKey] || {};
+  const difWrap = document.createElement("div");
+  const subsWrap = document.createElement("div");
+  subsWrap.className = "subs hidden";
+  const hasSubs = dom.subs.length > 0;
+
+  function refresh(){
+    const r = state.apps[appKey] || {};
+    const showDif = typeof r.imp === "number" && r.imp >= IMP_ASK_DIFFICULTY;
+    difWrap.classList.toggle("hidden", !showDif);
+    const showSubs = hasSubs && showDif && r.imp >= IMP_OPEN_SUBS && typeof r.dif === "number" && r.dif >= DIF_OPEN_SUBS;
+    subsWrap.classList.toggle("hidden", !showSubs);
+  }
+
+  box.appendChild(scaleField("Важность", appKey + ".imp", IMP, rec.imp, v => {
+    state.apps[appKey] = Object.assign({}, state.apps[appKey], {imp:v});
+    if(v < IMP_ASK_DIFFICULTY) delete state.apps[appKey].dif;
+    saveState(); refresh();
+  }));
+
+  difWrap.appendChild(scaleField("Трудность", appKey + ".dif", DIF, rec.dif, v => {
+    state.apps[appKey] = Object.assign({}, state.apps[appKey], {dif:v});
+    saveState(); refresh();
+  }));
+  box.appendChild(difWrap);
+
+  /* Подзадачи */
+  const h = document.createElement("h4");
+  h.textContent = "Что именно трудно?";
+  subsWrap.appendChild(h);
+  dom.subs.forEach((subTitle, si) => {
+    subsWrap.appendChild(subRow(appKey + ".s" + si, subTitle, false));
+  });
+  const subsList = document.createElement("div");
+  subsWrap.appendChild(subsList);
+  const addSub = document.createElement("button");
+  addSub.type = "button"; addSub.className = "plain add";
+  addSub.textContent = "+ другая трудность";
+  addSub.addEventListener("click", () => {
+    const n = Object.keys(state.customSubs).filter(k => k.startsWith(appKey + ".c")).length;
+    const key = appKey + ".c" + n;
+    state.customSubs[key] = "";
+    saveState();
+    subsList.appendChild(subRow(key, "", true));
+  });
+  subsWrap.appendChild(addSub);
+  Object.keys(state.customSubs).filter(k => k.startsWith(appKey + ".c")).sort().forEach(k => {
+    subsList.appendChild(subRow(k, "", true));
+  });
+  box.appendChild(subsWrap);
+
+  refresh();
+  return box;
+}
+
+function subRow(subKey, title, custom){
+  const row = document.createElement("div");
+  row.className = "sub-row";
+  const nm = document.createElement("span");
+  nm.className = "sub-name";
+  if(custom){
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.placeholder = "своя формулировка";
+    inp.setAttribute("aria-label", "Другая трудность");
+    inp.value = state.customSubs[subKey] || "";
+    inp.addEventListener("input", () => { state.customSubs[subKey] = inp.value; saveState(); });
+    nm.appendChild(inp);
+  } else {
+    nm.textContent = title;
+  }
+  row.appendChild(nm);
+  row.appendChild(scaleField("Трудность", subKey, DIF, state.subs[subKey], v => {
+    state.subs[subKey] = v; saveState();
+  }));
+  return row;
+}
+
+function aboutBlock(){
+  const list = document.getElementById("about-list");
+  list.innerHTML = "";
+
+  const row1 = document.createElement("div");
+  row1.className = "about-row";
+  row1.appendChild(scaleField("Кто отвечает на вопросы", "about.who", WHO, state.about.who, v => {
+    state.about.who = v; saveState();
+  }, false, true));
+  list.appendChild(row1);
+
+  const row2 = document.createElement("div");
+  row2.className = "about-row";
+  const fs = document.createElement("fieldset");
+  fs.className = "scale";
+  const lg = document.createElement("legend");
+  lg.textContent = "Особенности";
+  fs.appendChild(lg);
+  ISSUES.forEach(item => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = !!state.about.issues[item.id];
+    input.addEventListener("change", () => {
+      state.about.issues[item.id] = input.checked;
+      saveState();
+    });
+    const span = document.createElement("span");
+    span.textContent = item.label;
+    label.appendChild(input); label.appendChild(span);
+    fs.appendChild(label);
+  });
+  const other = document.createElement("input");
+  other.type = "text";
+  other.className = "issue-other";
+  other.placeholder = "другое";
+  other.setAttribute("aria-label", "Другая особенность");
+  other.value = state.about.issuesOther || "";
+  other.addEventListener("input", () => { state.about.issuesOther = other.value; saveState(); });
+  fs.appendChild(other);
+  row2.appendChild(fs);
+  list.appendChild(row2);
+
+  CIRC.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "about-row";
+    row.appendChild(scaleField(item.q, "about." + item.id, item.opts, state.about[item.id], v => {
+      state.about[item.id] = v; saveState();
+    }, false, true));
+    list.appendChild(row);
+  });
+}
+
+function domainBlock(dom){
+  const box = document.createElement("section");
+  box.className = "domain";
+  box.setAttribute("aria-labelledby", "h-" + dom.id);
+
+  /* Заголовок области: название, шкала важности, кнопка раскрытия */
+  const head = document.createElement("div");
+  head.className = "domain-head";
+
+  const h = document.createElement("h2");
+  h.className = "domain-title";
+  h.id = "h-" + dom.id;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "toggle";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", "body-" + dom.id);
+  const caret = document.createElement("span");
+  caret.className = "caret"; caret.setAttribute("aria-hidden", "true");
+  caret.textContent = "▸";
+  const titleText = document.createElement("span");
+  titleText.textContent = dom.title;
+  toggle.appendChild(caret); toggle.appendChild(titleText);
+  h.appendChild(toggle);
+  head.appendChild(h);
+
+  const domRec = state.domains[dom.id] || {};
+  const body = document.createElement("div");
+  body.className = "domain-body hidden";
+  body.id = "body-" + dom.id;
+
+  function open(yes){
+    body.classList.toggle("hidden", !yes);
+    toggle.setAttribute("aria-expanded", yes ? "true" : "false");
+    caret.textContent = yes ? "▾" : "▸";
+  }
+  toggle.addEventListener("click", () => open(body.classList.contains("hidden")));
+
+  const impField = scaleField("Важность области: " + dom.title, dom.id + ".dimp", IMP_SHORT, domRec.imp, v => {
+    state.domains[dom.id] = { imp: v };
+    saveState(); refreshDomain(); updateCounter();
+    open(v > 0);                       /* важно — раскрываем, не важно — закрываем */
+  }, true);
+  impField.classList.add("domain-scale");
+  head.appendChild(impField);
+  box.appendChild(head);
+
+  /* Тело области */
+  const ask = document.createElement("p");
+  ask.className = "ask";
+  ask.textContent = dom.ask;
+  body.appendChild(ask);
+
+  if(dom.extra){
+    const rec = state.extraDomains.find(d => d.id === dom.id);
+    const f = document.createElement("p");
+    f.className = "field";
+    const lab = document.createElement("label");
+    lab.setAttribute("for", "title-" + dom.id);
+    lab.textContent = "Название области";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.id = "title-" + dom.id;
+    inp.placeholder = "например: работа с документами";
+    inp.value = rec && rec.title ? rec.title : "";
+    inp.addEventListener("input", () => {
+      if(rec) rec.title = inp.value;
+      titleText.textContent = inp.value.trim() || "Другая область жизни";
+      saveState();
+    });
+    f.appendChild(lab); f.appendChild(inp);
+    body.appendChild(f);
+  }
+
+  const appsWrap = document.createElement("div");
+  const skipped = document.createElement("p");
+  skipped.className = "ask hidden";
+  skipped.textContent = "Отмечено «не важно» — эту область пропускаем.";
+  body.appendChild(skipped);
+
+  function refreshDomain(){
+    const imp = (state.domains[dom.id] || {}).imp;
+    const off = imp === 0;
+    appsWrap.classList.toggle("hidden", off);
+    skipped.classList.toggle("hidden", !off);
+    box.classList.toggle("off", off);
+  }
+
+  dom.apps.forEach((appTitle, ai) => {
+    appsWrap.appendChild(appBlock(dom, dom.id + ".a" + ai, appTitle, false));
+  });
+
+  const customList = document.createElement("div");
+  appsWrap.appendChild(customList);
+  Object.keys(state.customApps).filter(k => k.startsWith(dom.id + ".c")).sort().forEach(k => {
+    customList.appendChild(appBlock(dom, k, "", true));
+  });
+
+  const addApp = document.createElement("button");
+  addApp.type = "button"; addApp.className = "plain add";
+  addApp.textContent = dom.addLabel || "+ другое приложение";
+  addApp.addEventListener("click", () => {
+    const n = Object.keys(state.customApps).filter(k => k.startsWith(dom.id + ".c")).length;
+    const key = dom.id + ".c" + n;
+    state.customApps[key] = "";
+    saveState();
+    customList.appendChild(appBlock(dom, key, "", true));
+  });
+  appsWrap.appendChild(addApp);
+  body.appendChild(appsWrap);
+
+  refreshDomain();
+  if(typeof domRec.imp === "number" && domRec.imp > 0) open(true);
+  box.appendChild(body);
+  return box;
+}
+
+function allDomains(){
+  return DOMAINS.concat(state.extraDomains.map(d => ({
+    id: d.id, title: d.title || "Другая область жизни", ask: "Своя область задач",
+    apps: [], subs: ["Что именно трудно"], extra: true
+  })));
+}
+
+function render(){
+  aboutBlock();
+  root.innerHTML = "";
+  allDomains().forEach(d => root.appendChild(domainBlock(d)));
+  updateCounter();
+}
+
+document.getElementById("add-domain").addEventListener("click", () => {
+  const id = "x" + state.extraDomains.length;
+  state.extraDomains.push({ id: id, title: "" });
+  saveState(); render();
+  const sec = root.lastElementChild;
+  if(sec){
+    const t = sec.querySelector(".toggle");
+    if(t && t.getAttribute("aria-expanded") === "false") t.click();
+    const inp = sec.querySelector("#title-" + id);
+    if(inp) inp.focus();
+  }
+});
+
+/* ---------- Счётчик ---------- */
+function updateCounter(){
+  const answered = Object.values(state.apps).filter(r => typeof r.imp === "number").length;
+  const problems = collect().filter(x => x.imp >= IMP_OPEN_SUBS && x.dif >= DIF_OPEN_SUBS).length;
+  const doms = collectDomains().filter(d => d.imp !== null).length;
+  document.getElementById("counter").textContent =
+    "Областей оценено: " + doms + " из " + allDomains().length +
+    " · приложений: " + answered + " · важных и трудных: " + problems;
+}
+
+/* ---------- Сбор результата ---------- */
+function collectDomains(){
+  return allDomains().map(d => ({
+    id: d.id, title: d.title,
+    imp: (typeof (state.domains[d.id] || {}).imp === "number" ? state.domains[d.id].imp : null)
+  }));
+}
+
+function collect(){
+  const out = [];
+  allDomains().forEach(dom => {
+    const domImp = (state.domains[dom.id] || {}).imp;
+    if(domImp === 0) return;   /* областью не пользуется — приложения не считаем */
+    const keys = [];
+    dom.apps.forEach((t, ai) => keys.push({key: dom.id + ".a" + ai, title: t}));
+    Object.keys(state.customApps).filter(k => k.startsWith(dom.id + ".c")).sort()
+      .forEach(k => keys.push({key: k, title: (state.customApps[k] || "").trim() || "(без названия)"}));
+    keys.forEach(({key, title}) => {
+      const r = state.apps[key];
+      if(!r || typeof r.imp !== "number") return;
+      const subs = [];
+      dom.subs.forEach((st, si) => {
+        const v = state.subs[key + ".s" + si];
+        if(typeof v === "number") subs.push({title: st, dif: v});
+      });
+      Object.keys(state.customSubs).filter(k => k.startsWith(key + ".c")).sort().forEach(k => {
+        const v = state.subs[k];
+        if(typeof v === "number") subs.push({title: (state.customSubs[k] || "").trim() || "(без названия)", dif: v});
+      });
+      const dif = (typeof r.dif === "number" ? r.dif : null);
+      const dimp = (typeof domImp === "number" ? domImp : null);
+      out.push({
+        kind: dom.kind || "app", hasSubs: dom.subs.length > 0,
+        domain: dom.id, domainTitle: dom.title, domainImp: dimp,
+        app: key, appTitle: title,
+        imp: r.imp, dif: dif,
+        priority: (dif === null ? null : (dimp === null ? 1 : dimp) * r.imp * dif),
+        subs: subs
+      });
+    });
+  });
+  return out;
+}
+
+function patientCode(){
+  const raw = (document.getElementById("code").value || "").trim();
+  return raw.replace(/[^A-Za-zА-Яа-я0-9_\-]/g, "") || "без-кода";
+}
+
+function rankedHard(items){
+  return items.filter(x => x.imp >= IMP_OPEN_SUBS && x.dif !== null && x.dif >= DIF_OPEN_SUBS)
+              .sort((a,b) => b.priority - a.priority);
+}
+
+function appLines(x, L, num){
+  const head = num + ". ";
+  const pad = " ".repeat(head.length);
+  L.push(head + x.appTitle + "  (" + x.domainTitle + ") — приоритет " + x.priority);
+  L.push(pad + "область " + (x.domainImp === null ? "—" : x.domainImp) +
+         " × важность " + x.imp + " × трудность " + x.dif + " (" + DIF[x.dif] + ")");
+  const bad = x.subs.filter(t => t.dif >= 2).sort((a,b) => b.dif - a.dif);
+  const ok  = x.subs.filter(t => t.dif < 2).sort((a,b) => b.dif - a.dif);
+  if(bad.length){
+    L.push(pad + "Не получается:");
+    bad.forEach(t => L.push(pad + "  • " + t.title + " — " + t.dif + ", " + DIF[t.dif]));
+  }
+  if(ok.length){
+    L.push(pad + "Получается: " + ok.map(t => t.title + " (" + t.dif + ")").join("; "));
+  }
+  if(!x.subs.length && x.hasSubs) L.push(pad + "Задачи не разбирали.");
+}
+
+function buildText(){
+  const items = collect();
+  const code = patientCode();
+  const date = document.getElementById("date").value || todayISO();
+  const L = [];
+  L.push("КАТИС — инвентарь приложений");
+  L.push("Пациент: " + code + "   Дата: " + date);
+  L.push("Шкалы: важность 0–3, трудность 0–4.");
+  L.push("Приоритет = важность области × важность приложения или задачи × трудность (максимум 36).");
+  L.push("");
+
+  const marks = ISSUES.filter(it => state.about.issues[it.id]).map(it => it.label);
+  if((state.about.issuesOther || "").trim()) marks.push(state.about.issuesOther.trim());
+  L.push("О ПАЦИЕНТЕ");
+  L.push("  Отвечает: " + (typeof state.about.who === "number" ? WHO[state.about.who] : "не отмечено"));
+  L.push("  Особенности: " + (marks.length ? marks.join("; ") : "не отмечено"));
+  CIRC.forEach(it => {
+    if(typeof state.about[it.id] === "number") L.push("  " + it.q + ": " + it.opts[state.about[it.id]]);
+  });
+  const skipped = CIRC.filter(it => typeof state.about[it.id] !== "number");
+  if(skipped.length) L.push("  Не спрошено: " + skipped.map(it => it.q.toLowerCase()).join("; "));
+  L.push("");
+
+  const hard = rankedHard(items);
+  const top = hard.slice(0, 3);
+  const rest = hard.slice(3);
+  const ok = items.filter(x => x.imp >= 1 && hard.indexOf(x) === -1);
+  const none = items.filter(x => x.imp === 0);
+
+  L.push("═══ С ЧЕГО НАЧАТЬ ═══");
+  if(!top.length){
+    L.push("  Приложений, которые одновременно важны и трудны, не названо.");
+  } else {
+    L.push("Три самых важных и трудных пункта — с них начинаем подбор настроек.");
+    L.push("");
+    top.forEach((x, i) => { appLines(x, L, i + 1); L.push(""); });
+  }
+
+  if(rest.length){
+    L.push("ДАЛЬШЕ — тоже важно и трудно, по убыванию приоритета");
+    rest.forEach((x, i) => { appLines(x, L, i + 4); L.push(""); });
+  }
+
+  const okRated = ok.filter(x => x.dif !== null);
+  const noDif = ok.filter(x => x.dif === null);
+  L.push("ВАЖНО, НО ПОЛУЧАЕТСЯ");
+  if(!okRated.length) L.push("  — нет");
+  okRated.forEach(x => {
+    L.push("  · " + x.appTitle + " (" + x.domainTitle + ") — важность " + x.imp + ", трудность " + x.dif);
+  });
+  if(noDif.length){
+    L.push("");
+    L.push("ВАЖНОСТЬ ЕСТЬ, ТРУДНОСТЬ НЕ ОТМЕЧЕНА");
+    noDif.forEach(x => L.push("  · " + x.appTitle + " (" + x.domainTitle + ") — важность " + x.imp));
+  }
+  L.push("");
+  L.push("НЕ ПОЛЬЗУЕТСЯ / НЕ ВАЖНО");
+  L.push(none.length ? "  " + none.map(x => x.appTitle).join(", ") : "  — нет");
+  L.push("");
+  L.push("ОБЛАСТИ ЖИЗНИ — важность целиком");
+  collectDomains().forEach(d => {
+    L.push("  · " + d.title + " — " + (d.imp === null ? "не оценена"
+          : d.imp + " (" + IMP[d.imp] + ")" + (d.imp === 0 ? ", приложения не спрашивались" : "")));
+  });
+  return L.join("\n");
+}
+
+function buildJSON(){
+  const code = patientCode();
+  const date = document.getElementById("date").value || todayISO();
+  return {
+    tool: "catis_app_inventory",
+    version: VERSION,
+    patient: code,
+    date: date,
+    scales: { importance: "0-3", difficulty: "0-4" },
+    about: {
+      who: (typeof state.about.who === "number" ? WHO[state.about.who] : null),
+      issues: ISSUES.filter(it => state.about.issues[it.id]).map(it => it.id),
+      issues_other: (state.about.issuesOther || "").trim() || null,
+      circumstances: CIRC.reduce((acc, it) => {
+        acc[it.id] = (typeof state.about[it.id] === "number" ? it.opts[state.about[it.id]] : null);
+        return acc;
+      }, {})
+    },
+    thresholds: { askDifficulty: IMP_ASK_DIFFICULTY, openSubs: [IMP_OPEN_SUBS, DIF_OPEN_SUBS] },
+    domains: collectDomains().map(d => ({ domain: d.id, domain_title: d.title, importance: d.imp })),
+    items: (() => {
+      const all = collect();
+      const hard = rankedHard(all);
+      const rest = all.filter(x => hard.indexOf(x) === -1)
+                      .sort((a,b) => (b.priority === null ? -1 : b.priority) - (a.priority === null ? -1 : a.priority));
+      return hard.map((x, i) => Object.assign({}, x, {rank: i + 1}))
+                 .concat(rest.map(x => Object.assign({}, x, {rank: null})));
+    })().map(x => ({
+      rank: x.rank,
+      domain: x.domain, domain_title: x.domainTitle, domain_importance: x.domainImp,
+      item_kind: x.kind,
+      app_id: x.app, app_title: x.appTitle,
+      importance: x.imp, difficulty: x.dif,
+      priority: x.priority,
+      subtasks: x.subs.map(s => ({ title: s.title, difficulty: s.dif }))
+    }))
+  };
+}
+
+function say(msg){
+  const el = document.getElementById("status");
+  el.textContent = msg;
+  setTimeout(() => { if(el.textContent === msg) el.textContent = ""; }, 6000);
+}
+
+document.getElementById("btn-text").addEventListener("click", () => {
+  const text = buildText();
+  document.getElementById("out").value = text;
+  const ta = document.getElementById("out");
+  ta.focus(); ta.select();
+  let done = false;
+  try { done = document.execCommand("copy"); } catch(e) {}
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => say("Текст скопирован в буфер обмена."),
+                                             () => say(done ? "Текст скопирован." : "Скопируйте текст из поля ниже вручную."));
+  } else {
+    say(done ? "Текст скопирован в буфер обмена." : "Скопируйте текст из поля ниже вручную.");
+  }
+});
+
+document.getElementById("btn-json").addEventListener("click", () => {
+  const data = buildJSON();
+  const name = "CATIS_P-" + data.patient.replace(/^P-/i, "") + "_inventory_" + data.date + ".json";
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  say("Файл сохранён: " + name);
+});
+
+document.getElementById("btn-clear").addEventListener("click", () => {
+  if(!confirm("Стереть все ответы и начать нового пациента?")) return;
+  state = blankState();
+  document.getElementById("code").value = "";
+  document.getElementById("date").value = state.date;
+  document.getElementById("out").value = "";
+  saveState(); render();
+  say("Очищено.");
+});
+
+/* ---------- Инициализация ---------- */
+document.getElementById("code").value = state.code || "";
+document.getElementById("date").value = state.date || todayISO();
+document.getElementById("code").addEventListener("input", e => { state.code = e.target.value; saveState(); });
+document.getElementById("date").addEventListener("input", e => { state.date = e.target.value; saveState(); });
+render();
+</script>
+</body>
+</html>
