@@ -20,6 +20,11 @@
   .wrap{max-width:60rem; margin:0 auto; padding:1.5rem 1.25rem 6rem}
   h1{font-size:1.6rem; margin:0 0 .25rem}
   .sub{color:var(--muted); margin:0 0 1.5rem}
+  /* Ссылка в главное меню сайта; видна только там, где меню есть */
+  .home{margin:0 0 1rem}
+  .home a{display:inline-block; padding:.55rem .9rem; border:2px solid var(--accent);
+    border-radius:.5rem; text-decoration:none; font-weight:600}
+  .home[hidden]{display:none}
   a{color:var(--accent)}
 
   /* Шапка: код пациента и дата */
@@ -126,6 +131,7 @@
 </head>
 <body>
 <div class="wrap">
+  <p class="home" id="home" hidden><a href="index.html">← Главное меню</a></p>
   <h1>КАТИС — инвентарь приложений</h1>
   <p class="sub">Структурированное интервью: что важно и где трудно. Вопросы задаёт специалист, отвечает пациент, кнопки нажимает специалист.</p>
 
@@ -898,6 +904,13 @@ document.getElementById("date").value = state.date || todayISO();
 document.getElementById("code").addEventListener("input", e => { state.code = e.target.value; saveState(); });
 document.getElementById("date").addEventListener("input", e => { state.date = e.target.value; saveState(); });
 render();
+
+// Ссылка «Главное меню» ведёт на стартовую страницу сайта (index.html рядом).
+// При открытии с диска стартовой страницы нет — ссылка скрыта. Черновик опроса
+// хранится в памяти браузера, уход в меню его не теряет.
+if (/^https?:$/.test(location.protocol) && location.hostname !== 'htmlpreview.github.io') {
+  document.getElementById('home').hidden = false;
+}
 </script>
 </body>
 </html>

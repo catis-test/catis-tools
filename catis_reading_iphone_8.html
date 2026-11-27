@@ -77,6 +77,13 @@
   .creadout b{font-size:28px; color:var(--ink); line-height:1;}
   .creadout .half{width:21px; height:21px; box-shadow:0 0 0 1px #adb5bd;}
   .calib-btn{padding:8px 10px; line-height:0; color:var(--muted);}
+  /* Линейка (калибровка) и справа от неё дом (главное меню). Дом — ссылка,
+     оформлена как кнопка; видна только там, где меню есть (см. скрипт). */
+  .corner{display:flex; gap:8px; align-items:center;}
+  .home-btn{display:inline-block; border:1px solid var(--line); background:#fff;
+    border-radius:11px; text-decoration:none;}
+  .home-btn:active{background:#eef1f5;}
+  .home-btn[hidden]{display:none;}
 
   /* ---------- Кнопки-иконки ----------
      Вариант без слов. Панель стоит сбоку от специалиста и видна под углом,
@@ -191,7 +198,7 @@
     .side{width:170px; border-top:none; border-left:1px solid var(--line);
       display:flex; flex-direction:column; overflow-y:auto;}
     .side .meta{flex-direction:column; align-items:stretch;}
-    .calib-btn{margin-top:10px; align-self:flex-start;}
+    .corner{margin-top:10px; align-self:flex-start;}
     /* Столбик во всю ширину панели: 12 рядов — двенадцать разноцветных полос,
        различимых под углом. Парами идут только четыре цветных режима поля.
        Панель шириной 170 px — как в словесной версии, поле чтения не сузилось.
@@ -255,7 +262,7 @@
     </div>
     <!-- Дата версии: менять при каждой публикации в catis-tools, чтобы на iPad
          было видно, какая версия загрузилась (ярлык кэширует старую) -->
-    <p id="version">CATIS-тест · ИКОНКИ · версия 22.09.2026-в</p>
+    <p id="version">CATIS-тест · ИКОНКИ · версия 27.11.2026</p>
   </div>
 </section>
 
@@ -274,12 +281,20 @@
           <span class="half" aria-hidden="true"></span><b id="cLabel">100%</b>
         </div>
       </div>
-      <button class="calib-btn" onclick="backCalib()" aria-label="Калибровка экрана" title="Калибровка">
-        <svg viewBox="0 0 34 18" width="34" height="18" aria-hidden="true" focusable="false">
-          <rect x="1" y="3" width="32" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <path d="M7.5 3v6M13.5 3v4M19.5 3v6M25.5 3v4" stroke="currentColor" stroke-width="2" fill="none"/>
-        </svg>
-      </button>
+      <div class="corner">
+        <button class="calib-btn" onclick="backCalib()" aria-label="Калибровка экрана" title="Калибровка">
+          <svg viewBox="0 0 34 18" width="34" height="18" aria-hidden="true" focusable="false">
+            <rect x="1" y="3" width="32" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M7.5 3v6M13.5 3v4M19.5 3v6M25.5 3v4" stroke="currentColor" stroke-width="2" fill="none"/>
+          </svg>
+        </button>
+        <a id="homeBtn" class="calib-btn home-btn" href="index.html" aria-label="Главное меню" title="Главное меню" hidden>
+          <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true" focusable="false">
+            <path d="M2 9.5 11 2l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 8.5V16h4.2v-4.5h3.6V16H17V8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
     </div>
     <!-- Панель без слов. Порядок кнопок тот же, что в основной версии, чтобы
          рука помнила место: шаг лестницы → пять режимов поля → пробы. -->
@@ -728,6 +743,11 @@
 
   renderBar();
   loadCalib();
+  // Кнопка «Домой» ведёт на стартовую страницу сайта (index.html рядом).
+  // При открытии с диска и через htmlpreview стартовой страницы нет — кнопка скрыта.
+  if(/^https?:$/.test(location.protocol) && location.hostname !== 'htmlpreview.github.io'){
+    document.getElementById('homeBtn').hidden = false;
+  }
   document.addEventListener('gesturestart', function(e){e.preventDefault();});
 </script>
 </body>
